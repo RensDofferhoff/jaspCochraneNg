@@ -1,0 +1,7 @@
+importFrom(jaspNg, "%jasp%")
+
+export(MODULE)
+export(CochraneContinuousClassicalMetaAnalysis)
+export(CochraneDichotomousClassicalMetaAnalysis)
+export(CochraneContinuousBayesianMetaAnalysis)
+export(CochraneDichotomousBayesianMetaAnalysis)

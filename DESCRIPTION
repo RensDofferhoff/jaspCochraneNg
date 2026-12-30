@@ -1,0 +1,38 @@
+Package: jaspCochraneNg
+Type: Package
+Title: NEO JASP Cochrane Meta-Analyses Module (R NG SDK)
+Version: 0.1.0
+Authors@R: person("JASP", "Team", email = "info@jasp-stats.org", role = c("aut", "cre"))
+Description: Complete R Next-Generation port of jaspCochrane (Classical and
+    Bayesian continuous and dichotomous meta-analyses on the built-in Cochrane
+    medical databases) with automatic content-addressed step caching, metafor
+    and metaBMA (single-core Stan) statistical parity, live workspace dataset
+    export, and interactive theme-free Vega-Lite v6 jaspGraphsNg plots.
+License: GPL (>= 3)
+Encoding: UTF-8
+Imports:
+    graphics,
+    grDevices,
+    jaspGraphsNg,
+    jaspNg,
+    jaspStatsNg,
+    metaBMA,
+    metafor,
+    rstan,
+    stats,
+    utils
+Suggests:
+    jsonlite,
+    testthat
+Config/testthat/edition: 3
+Collate:
+    'options.R'
+    'database.R'
+    'plots.R'
+    'classical.R'
+    'bayesian.R'
+    'zzz.R'
+Remotes:
+    RensDofferhoff/jaspNg,
+    RensDofferhoff/jaspGraphsNg,
+    RensDofferhoff/jaspStatsNg
