@@ -86,105 +86,94 @@ CochraneBayesianOptions <- do.call(
   c(
     .cochrane_common_option_fields(),
     list(
-      model                                     = jaspNg::opt_enum(
+      model                                      = jaspNg::opt_enum(
         c("fixed", "random", "averaging", "constrainedRandom"),
         default = "averaging"
       ),
-      constrained_random_direction              = jaspNg::opt_enum(
+      constrained_random_direction               = jaspNg::opt_enum(
         c("positive", "negative"),
         default = "positive"
       ),
-      model_probability                         = jaspNg::opt_bool(default = FALSE),
-      effect_size_per_study                     = jaspNg::opt_bool(default = FALSE),
-      bayes_factor_type                         = jaspNg::opt_enum(
+      model_probability                          = jaspNg::opt_bool(default = FALSE),
+      effect_size_per_study                      = jaspNg::opt_bool(default = FALSE),
+      bayes_factor_type                          = jaspNg::opt_enum(
         c("BF10", "BF01", "LogBF10"),
         default = "BF10"
       ),
-      forest_plot                               = jaspNg::opt_bool(default = TRUE),
-      forest_plot_effect                        = jaspNg::opt_enum(
+      forest_plot                                = jaspNg::opt_bool(default = TRUE),
+      forest_plot_effect                         = jaspNg::opt_enum(
         c("observed", "estimated", "both"),
         default = "observed"
       ),
-      forest_plot_label                         = jaspNg::opt_bool(default = TRUE),
-      forest_plot_order                         = jaspNg::opt_enum(
+      forest_plot_label                          = jaspNg::opt_bool(default = TRUE),
+      forest_plot_order                          = jaspNg::opt_enum(
         c("yearAscending", "yearDescending", "effectSizeAscending", "effectSizeDescending"),
         default = "yearDescending"
       ),
-      forest_plot_row_order                     = jaspNg::opt_enum(
+      forest_plot_row_order                      = jaspNg::opt_enum(
         c("ascending", "descending", "rowOrder"),
         default = "ascending"
       ),
-      cumulative_forest_plot                    = jaspNg::opt_bool(default = FALSE),
-      cumulative_forest_plot_prior              = jaspNg::opt_bool(default = FALSE),
-      prior_posterior                           = jaspNg::opt_bool(default = FALSE),
-      prior_posterior_additional_info           = jaspNg::opt_bool(default = FALSE),
-      prior_posterior_fixed_and_random          = jaspNg::opt_bool(default = FALSE),
-      prior_posterior_ci                        = jaspNg::opt_bool(default = FALSE),
-      bf_sequential_plot                        = jaspNg::opt_bool(default = FALSE),
-      model_probability_sequential_plot         = jaspNg::opt_bool(default = FALSE),
-      prior_effect_size                         = jaspNg::opt_enum(
+      cumulative_forest_plot                     = jaspNg::opt_bool(default = FALSE),
+      cumulative_forest_plot_prior               = jaspNg::opt_bool(default = FALSE),
+      prior_posterior                            = jaspNg::opt_bool(default = FALSE),
+      prior_posterior_additional_info            = jaspNg::opt_bool(default = FALSE),
+      prior_posterior_fixed_and_random           = jaspNg::opt_bool(default = FALSE),
+      prior_posterior_ci                         = jaspNg::opt_bool(default = FALSE),
+      bf_sequential_plot                         = jaspNg::opt_bool(default = FALSE),
+      model_probability_sequential_plot          = jaspNg::opt_bool(default = FALSE),
+      prior_effect_size                          = jaspNg::opt_enum(
         c("cauchy", "normal", "t"),
         default = "cauchy"
       ),
-      cauchy_location                           = jaspNg::opt_number(default = 0),
-      cauchy_scale                              = jaspNg::opt_number(default = 0.707, min = 1e-6),
-      normal_mean                               = jaspNg::opt_number(default = 0),
-      normal_sd                                 = jaspNg::opt_number(default = 0.707, min = 1e-6),
-      t_location                                = jaspNg::opt_number(default = 0),
-      t_scale                                   = jaspNg::opt_number(default = 0.707, min = 1e-6),
-      t_df                                      = jaspNg::opt_int(default = 1L, min = 1L),
-      truncation_lower_bound                    = jaspNg::opt_bool(default = FALSE),
-      truncation_lower_bound_value              = jaspNg::opt_number(default = 0),
-      truncation_upper_bound                    = jaspNg::opt_bool(default = FALSE),
-      truncation_upper_bound_value              = jaspNg::opt_number(default = 0),
-      prior_standard_error                      = jaspNg::opt_enum(
+      cauchy_location                            = jaspNg::opt_number(default = 0),
+      cauchy_scale                               = jaspNg::opt_number(default = 0.707, min = 1e-6),
+      normal_mean                                = jaspNg::opt_number(default = 0),
+      normal_sd                                  = jaspNg::opt_number(default = 0.707, min = 1e-6),
+      t_location                                 = jaspNg::opt_number(default = 0),
+      t_scale                                    = jaspNg::opt_number(default = 0.707, min = 1e-6),
+      t_df                                       = jaspNg::opt_int(default = 1L, min = 1L),
+      truncation_lower_bound                     = jaspNg::opt_bool(default = FALSE),
+      truncation_lower_bound_value               = jaspNg::opt_number(default = 0),
+      truncation_upper_bound                     = jaspNg::opt_bool(default = FALSE),
+      truncation_upper_bound_value               = jaspNg::opt_number(default = 0),
+      prior_standard_error                       = jaspNg::opt_enum(
         c("inverseGamma", "halfT"),
         default = "inverseGamma"
       ),
-      inverse_gamma_shape                       = jaspNg::opt_number(default = 1, min = 1e-6),
-      inverse_gamma_scale                       = jaspNg::opt_number(default = 0.15, min = 1e-6),
-      half_t_scale                              = jaspNg::opt_number(default = 0.707, min = 1e-6),
-      half_t_df                                 = jaspNg::opt_int(default = 1L, min = 1L),
-      prior_plot                                = jaspNg::opt_bool(default = FALSE),
-      prior_model_probability_fixed_null        = jaspNg::opt_number(default = 0.25, min = 0),
-      prior_model_probability_fixed_alternative = jaspNg::opt_number(default = 0.25, min = 0),
-      prior_model_probability_random_null       = jaspNg::opt_number(default = 0.25, min = 0),
+      inverse_gamma_shape                        = jaspNg::opt_number(default = 1, min = 1e-6),
+      inverse_gamma_scale                        = jaspNg::opt_number(default = 0.15, min = 1e-6),
+      half_t_scale                               = jaspNg::opt_number(default = 0.707, min = 1e-6),
+      half_t_df                                  = jaspNg::opt_int(default = 1L, min = 1L),
+      prior_plot                                 = jaspNg::opt_bool(default = FALSE),
+      prior_model_probability_fixed_null         = jaspNg::opt_number(default = 0.25, min = 0),
+      prior_model_probability_fixed_alternative  = jaspNg::opt_number(default = 0.25, min = 0),
+      prior_model_probability_random_null        = jaspNg::opt_number(default = 0.25, min = 0),
       prior_model_probability_random_alternative = jaspNg::opt_number(default = 0.25, min = 0),
-      samples                                   = jaspNg::opt_int(default = 2000L, min = 100L, max = 1000000L),
-      chains                                    = jaspNg::opt_int(default = 4L, min = 1L, max = 10L),
-      set_seed                                  = jaspNg::opt_bool(default = FALSE),
-      seed                                      = jaspNg::opt_int(default = 1L),
-      bayes_factor_computation                  = jaspNg::opt_enum(
+      samples                                    = jaspNg::opt_int(default = 2000L, min = 100L, max = 1000000L),
+      chains                                     = jaspNg::opt_int(default = 4L, min = 1L, max = 10L),
+      set_seed                                   = jaspNg::opt_bool(default = FALSE),
+      seed                                       = jaspNg::opt_int(default = 1L),
+      bayes_factor_computation                   = jaspNg::opt_enum(
         c("integration", "bridgeSampling"),
         default = "integration"
       ),
-      bridge_sampling_samples                   = jaspNg::opt_int(default = 5000L, min = 100L, max = 1000000L)
+      bridge_sampling_samples                    = jaspNg::opt_int(default = 5000L, min = 100L, max = 1000000L)
     )
   )
 )
 
 .cochrane_normalize_analyze_as <- function(analyze_as) {
-  v <- as.character(analyze_as %||% "logOr")[1L]
-  switch(v,
-    "OR"     = "logOr",
-    "PETO"   = "logPor",
-    "RR"     = "logRr",
-    "RD"     = "Rd",
-    "logOr"  = "logOr",
-    "logPor" = "logPor",
-    "logRr"  = "logRr",
-    "Rd"     = "Rd",
+  switch(as.character(analyze_as %||% "logOr")[1L],
+    "OR" = "logOr", "PETO" = "logPor", "RR" = "logRr", "RD" = "Rd",
+    "logOr" = "logOr", "logPor" = "logPor", "logRr" = "logRr", "Rd" = "Rd",
     "logOr"
   )
 }
 
 .cochrane_escalc_measure <- function(analyze_as) {
   switch(.cochrane_normalize_analyze_as(analyze_as),
-    "logOr"  = "OR",
-    "logPor" = "PETO",
-    "logRr"  = "RR",
-    "Rd"     = "RD",
-    "OR"
+    "logOr" = "OR", "logPor" = "PETO", "logRr" = "RR", "Rd" = "RD", "OR"
   )
 }
 
@@ -192,27 +181,19 @@ CochraneBayesianOptions <- do.call(
   norm <- .cochrane_normalize_analyze_as(analyze_as)
   if (isTRUE(exponentiated)) {
     switch(norm,
-      "logOr"  = "Odds Ratio",
-      "logPor" = "Peto's Odds Ratio",
-      "logRr"  = "Risk Ratio",
-      "Rd"     = "Risk Difference",
-      "Odds Ratio"
+      "logOr" = "Odds Ratio", "logPor" = "Peto's Odds Ratio",
+      "logRr" = "Risk Ratio", "Rd" = "Risk Difference", "Odds Ratio"
     )
   } else {
     switch(norm,
-      "logOr"  = "Log(Odds Ratio)",
-      "logPor" = "Log(Peto's Odds Ratio)",
-      "logRr"  = "Log(Risk Ratio)",
-      "Rd"     = "Risk Difference",
-      "Log(Odds Ratio)"
+      "logOr" = "Log(Odds Ratio)", "logPor" = "Log(Peto's Odds Ratio)",
+      "logRr" = "Log(Risk Ratio)", "Rd" = "Risk Difference", "Log(Odds Ratio)"
     )
   }
 }
 
 .cochrane_plot_var_label <- function(variable, outcome_kind, analyze_as = "logOr") {
-  if (identical(variable, "sampleSize")) {
-    return("Sample Size")
-  }
+  if (identical(variable, "sampleSize")) return("Sample Size")
   if (identical(outcome_kind, "dichotomous")) {
     .cochrane_dichotomous_es_label(analyze_as, exponentiated = FALSE)
   } else {
@@ -235,18 +216,14 @@ CochraneBayesianOptions <- do.call(
   )
 }
 
-.cochrane_bf_col_title <- function(bf_type) {
-  switch(as.character(bf_type)[1L],
-    "BF01"    = "BF\u2080\u2081",
-    "LogBF10" = "Log(BF\u2081\u2080)",
-    "BF\u2081\u2080"
-  )
-}
-
 .cochrane_fmt_ci_pct <- function(ci_level) {
   v <- as.numeric(ci_level)[1L]
   if (v <= 1.0) v <- v * 100.0
   format(v, digits = 4L, drop0trailing = TRUE)
+}
+
+.cochrane_make_pfx <- function(id_prefix) {
+  function(name) if (nzchar(id_prefix)) paste0(id_prefix, "_", name) else name
 }
 
 .cochrane_add_section <- function(report, id, title, builder_fn, collapsed_by_default = FALSE) {
@@ -267,10 +244,7 @@ CochraneBayesianOptions <- do.call(
   if (is.null(text) || length(text) == 0L) return(character(0))
   s <- as.character(text)
   if (!is.null(data) && (is.environment(data) || is.list(data)) && is.function(data[["decode_text"]])) {
-    vapply(s, function(x) {
-      if (is.na(x) || !nzchar(x)) return(x)
-      data$decode_text(x)
-    }, character(1L), USE.NAMES = FALSE)
+    vapply(s, function(x) if (is.na(x) || !nzchar(x)) x else data$decode_text(x), character(1L), USE.NAMES = FALSE)
   } else {
     jaspNg::jasp_decode(s)
   }

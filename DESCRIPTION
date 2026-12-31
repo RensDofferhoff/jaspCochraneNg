@@ -11,16 +11,13 @@ Description: Complete R Next-Generation port of jaspCochrane (Classical and
 License: GPL (>= 3)
 Encoding: UTF-8
 Imports:
-    graphics,
-    grDevices,
+    jaspBayesNg,
     jaspGraphsNg,
     jaspNg,
-    jaspStatsNg,
     metaBMA,
     metafor,
     rstan,
-    stats,
-    utils
+    stats
 Suggests:
     jsonlite,
     testthat
@@ -35,4 +32,4 @@ Collate:
 Remotes:
     RensDofferhoff/jaspNg,
     RensDofferhoff/jaspGraphsNg,
-    RensDofferhoff/jaspStatsNg
+    RensDofferhoff/jaspBayesNg
