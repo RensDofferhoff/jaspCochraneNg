@@ -742,12 +742,12 @@ cochrane_bma_sequential_step <- jaspNg::jasp_step(cache = "auto") %jasp%
       if (isTRUE(opts$cumulative_forest_plot) && !is.null(seq_res)) {
         sl <- kept_df$studyLabel
         step_lbls <- paste0("+ ", sl)
-        if (length(step_lbls) >= 2L) step_lbls[2L] <- sprintf("+ %s & %s", sl[1L], sl[2L])
+        if (length(step_lbls) >= 2L) step_lbls[2L] <- sprintf("+ %s\n& %s", sl[1L], sl[2L])
         step_lbls[1L] <- "Prior"
 
         idx_keep <- if (isTRUE(opts$cumulative_forest_plot_prior)) seq_along(step_lbls) else seq.int(2L, length(step_lbls))
         cw <- max(520L, opts$plot_width)
-        ch <- max(220L, min(860L, 28L * length(idx_keep) + 60L))
+        ch <- max(220L, min(860L, 30L * length(idx_keep) + 84L))
         spec_cf <- .cochrane_plot_bma_cum_forest(
           step_labels = step_lbls[idx_keep], mean_vals = seq_res$mean[idx_keep],
           ci_lo = seq_res$lo[idx_keep], ci_hi = seq_res$hi[idx_keep], width = cw
@@ -765,9 +765,9 @@ cochrane_bma_sequential_step <- jaspNg::jasp_step(cache = "auto") %jasp%
         if (any(!is.finite(lbf_v))) {
           ssec$callout(pfx(err_id), err_msg, level = "warning", title = title)
         } else {
-          spec <- jaspGraphsNg::jg_bf_sequential(
-            n = n_vec, bf10 = bf_v, log_bf10 = lbf_v, hypothesis = "two-sided",
-            bf_type = opts$bayes_factor_type, show_evidence_bands = TRUE, show_pizza = TRUE,
+          spec <- .cochrane_plot_bma_seq_bf(
+            n_vec = n_vec, bf_v = bf_v, lbf_v = lbf_v,
+            bf_type = opts$bayes_factor_type,
             width = opts$plot_width, height = opts$plot_height
           )
           ssec$plot(pfx(id), title, spec, width = opts$plot_width, height = opts$plot_height)

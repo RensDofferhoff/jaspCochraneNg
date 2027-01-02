@@ -909,3 +909,61 @@ testthat::test_that("Layer 3: D11 _end encoded dataset, QML envelopes, 0 leaked 
   testthat::expect_equal(vl_res$errs, 0L, info = paste(vl_res$msgs, collapse = "\n"))
   testthat::expect_equal(vl_res$warns, 0L, info = paste(vl_res$msgs, collapse = "\n"))
 })
+
+testthat::test_that("Layer 4: P1 visual parity fixes — high-contrast Random H1, wrapped cumulative labels, integer ticks & off-curve BF bands", {
+  # 1. Prior/Posterior with extra_curves replaces low-contrast yellow (#F0E442) with high-contrast palette
+  xg <- seq(-2.5, 1.5, length.out = 100L)
+  sp_pp <- jaspGraphsNg::vl_spec(jaspCochraneNg:::.cochrane_plot_bma_prior_posterior(
+    x = xg, prior_density = stats::dnorm(xg, 0, 0.8), posterior_density = stats::dnorm(xg, -0.5, 0.25),
+    parameter_label = "Effect size \u03bc",
+    extra_curves = list(
+      "Fixed H\u2081"  = data.frame(x = xg, density = stats::dnorm(xg, -0.5, 0.14)),
+      "Random H\u2081" = data.frame(x = xg, density = stats::dnorm(xg, -0.55, 0.35))
+    ),
+    show_additional_info = TRUE, show_cri = TRUE, bf10 = 2.023, mean_est = -0.646, ci_lower = -1.695, ci_upper = 0.255
+  ))
+  col_rng <- toupper(as.character(unlist(sp_pp$vconcat[[2L]]$layer[[1L]]$encoding$color$scale$range)))
+  testthat::expect_false("#F0E442" %in% col_rng)
+  testthat::expect_equal(length(col_rng), 4L)
+
+  # 2. Cumulative forest plot wraps multi-study row 2 cleanly with labelLimit = 0 and newline labelExpr
+  sp_cf <- jaspGraphsNg::vl_spec(jaspCochraneNg:::.cochrane_plot_bma_cum_forest(
+    step_labels = c("Prior", "+ Franceschini 2012 (Control vs. AO Therapy)\n& Fu 2017 (Control vs. AO Therapy)", "+ Kim 2016a"),
+    mean_vals = c(0, -0.45, -0.68), ci_lo = c(-4.8, -1.3, -1.6), ci_hi = c(4.8, 0.1, 0.7)
+  ))
+  y_ax_cf <- sp_cf$hconcat[[1L]]$layer[[2L]]$encoding$y$axis
+  testthat::expect_equal(as.integer(y_ax_cf$labelLimit), 0L)
+  testthat::expect_true(grepl("split", y_ax_cf$labelExpr, fixed = TRUE))
+
+  # 3. Sequential BF plot enforces integer x-ticks and moves Jeffreys text labels outside right border
+  sp_seq <- jaspGraphsNg::vl_spec(jaspCochraneNg:::.cochrane_plot_bma_seq_bf(
+    n_vec = 1:4, bf_v = c(1.0, 4.5, 113.5, 35.137), lbf_v = log(c(1.0, 4.5, 113.5, 35.137)),
+    width = 480L, height = 320L
+  ))
+  main_layers <- sp_seq$vconcat[[2L]]$layer
+  line_ly <- Filter(function(ly) identical(ly$encoding$x$field, "n"), main_layers)[[1L]]
+  testthat::expect_equal(as.integer(unlist(line_ly$encoding$x$axis$values)), 1:4)
+  testthat::expect_equal(as.integer(line_ly$encoding$x$axis$tickMinStep), 1L)
+  txt_ly <- Filter(function(ly) identical(ly$mark$type, "text") && identical(ly$encoding$text$field, "evidence"), main_layers)[[1L]]
+  testthat::expect_gt(as.numeric(txt_ly$encoding$x$value), 480)
+  testthat::expect_identical(txt_ly$mark$align, "left")
+  testthat::expect_false(isTRUE(txt_ly$mark$clip))
+
+  # 4. Standardized residuals plot enforces integer study x-ticks
+  sp_sr <- jaspGraphsNg::vl_spec(jaspCochraneNg:::.cochrane_plot_stand_resid(
+    z_resid = c(-2.12, 0.14, 0.43, 1.85), study_labels = paste("Study", 1:4)
+  ))
+  sr_x <- sp_sr$layer[[2L]]$encoding$x
+  testthat::expect_equal(as.integer(unlist(sr_x$axis$values)), 1:4)
+  testthat::expect_equal(as.integer(sr_x$axis$tickMinStep), 1L)
+
+  # Compile all 4 P1 fix specs strictly through Node VL6 with 0 errors and 0 warnings
+  vl_p1 <- .coch_compile_vl6_specs(list(
+    list(id = "p1_pp_es", spec = sp_pp),
+    list(id = "p1_cum_forest", spec = sp_cf),
+    list(id = "p1_seq_bf", spec = sp_seq),
+    list(id = "p1_stand_resid", spec = sp_sr)
+  ))
+  testthat::expect_equal(vl_p1$errs, 0L, info = paste(vl_p1$msgs, collapse = "\n"))
+  testthat::expect_equal(vl_p1$warns, 0L, info = paste(vl_p1$msgs, collapse = "\n"))
+})

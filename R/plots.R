@@ -81,7 +81,7 @@
   eff_h <- max(220L, min(900L, 26L * (k + 1L) + 60L))
   main_w <- if (isTRUE(show_labels)) max(260L, as.integer(width) - 136L) else as.integer(width)
 
-  jaspGraphsNg::jg_forest_plot(
+  spec <- jaspGraphsNg::jg_forest_plot(
     labels         = uniq_labels,
     estimates      = as.numeric(yi),
     ci_lower       = as.numeric(ci_lo),
@@ -97,6 +97,46 @@
     pooled         = pooled_obj,
     annotate       = isTRUE(show_labels)
   )
+  .cochrane_patch_forest_y_axis(spec, label_limit = 0L)
+}
+
+.cochrane_patch_forest_y_axis <- function(spec, label_limit = 380L, split_newlines = FALSE) {
+  patch_layers <- function(layers) {
+    for (i in seq_along(layers)) {
+      if (!is.null(layers[[i]]$encoding$y)) {
+        ax <- layers[[i]]$encoding$y$axis
+        if (is.null(ax)) ax <- list()
+        if (is.list(ax)) {
+          ax$labelLimit <- as.integer(label_limit)
+          if (isTRUE(split_newlines)) ax$labelExpr <- "split(datum.label, '\\n')"
+          layers[[i]]$encoding$y$axis <- ax
+        }
+      }
+    }
+    layers
+  }
+  if (!is.null(spec$hconcat) && length(spec$hconcat) >= 1L && !is.null(spec$hconcat[[1L]]$layer)) {
+    spec$hconcat[[1L]]$layer <- patch_layers(spec$hconcat[[1L]]$layer)
+  } else if (!is.null(spec$layer)) {
+    spec$layer <- patch_layers(spec$layer)
+  }
+  spec
+}
+
+.cochrane_integer_x_axis <- function(x_vals, pad_small = 0.3) {
+  vals <- sort(unique(as.integer(round(as.numeric(x_vals[is.finite(x_vals)])))))
+  if (length(vals) == 0L) vals <- 1L
+  lo <- min(vals)
+  hi <- max(vals)
+  span <- hi - lo
+  pad <- if (span <= 15L) pad_small else max(0.3, 0.03 * span)
+  x_scale <- jaspGraphsNg::vl_scale(domain = c(lo - pad, hi + pad), zero = FALSE, nice = FALSE)
+  x_axis <- if (span <= 15L) {
+    jaspGraphsNg::vl_axis(values = as.list(seq.int(lo, hi)), format = "d", tickMinStep = 1L)
+  } else {
+    jaspGraphsNg::vl_axis(tickMinStep = 1L, format = "d")
+  }
+  list(scale = x_scale, axis = x_axis)
 }
 
 # ── Classical Funnel Plot (custom VL6; jg_funnel_plot not in jaspGraphsNg) ────
@@ -240,8 +280,9 @@
   hlines <- stats::qnorm(c(0.025, 0.5, 0.975))
   y_rng <- range(c(z, hlines))
   y_pad <- max(0.1 * (y_rng[2L] - y_rng[1L]), 0.2)
+  x_info <- .cochrane_integer_x_axis(df$study_idx, pad_small = 0.35)
 
-  jaspGraphsNg::jg_curve_with_bands(
+  spec <- jaspGraphsNg::jg_curve_with_bands(
     df          = df,
     x           = "study_idx",
     y           = "resid",
@@ -249,11 +290,21 @@
     points_df   = df,
     x_label     = "Study",
     y_label     = "Standardized Residual",
+    x_scale     = x_info$scale,
     y_scale     = jaspGraphsNg::vl_scale(domain = c(y_rng[1L] - y_pad, y_rng[2L] + y_pad), zero = FALSE),
     width       = as.integer(width),
     height      = as.integer(height),
     show_legend = FALSE
   )
+  if (!is.null(spec$layer)) {
+    for (i in seq_along(spec$layer)) {
+      if (!is.null(spec$layer[[i]]$encoding$x)) {
+        spec$layer[[i]]$encoding$x$scale <- x_info$scale
+        spec$layer[[i]]$encoding$x$axis  <- x_info$axis
+      }
+    }
+  }
+  spec
 }
 
 # ── Bayesian Prior & Prior/Posterior Plots (via jaspGraphsNg) ─────────────────
@@ -291,7 +342,7 @@
   mean_arg <- if (isTRUE(show_additional_info) && !is.null(mean_est) && is.finite(mean_est[1L])) as.numeric(mean_est[1L]) else NULL
   has_cri <- !is.null(ci_lower) && !is.null(ci_upper) && is.finite(ci_lower[1L]) && is.finite(ci_upper[1L])
 
-  jaspGraphsNg::jg_prior_and_posterior(
+  spec <- jaspGraphsNg::jg_prior_and_posterior(
     x                  = as.numeric(x),
     prior_density      = as.numeric(prior_density),
     posterior_density  = as.numeric(posterior_density),
@@ -311,6 +362,28 @@
     height             = as.integer(height),
     extra_curves       = extra_curves
   )
+  # Replace low-contrast Okabe-Ito yellow (#F0E442) at slot 4 when extra_curves (e.g. Random H1)
+  # are present, using high-contrast colorblind-safe vermilion (#D55E00) readable in light & dark mode.
+  if (!is.null(extra_curves) && length(extra_curves) > 0L) {
+    hi_pal <- c("#E69F00", "#56B4E9", "#009E73", "#D55E00", "#0072B2", "#CC79A7")
+    patch_color <- function(layers) {
+      if (length(layers) >= 1L && !is.null(layers[[1L]]$encoding$color)) {
+        dom <- as.character(unlist(layers[[1L]]$encoding$color$sort %||% c("Posterior", "Prior", names(extra_curves))))
+        rng <- hi_pal[((seq_along(dom) - 1L) %% length(hi_pal)) + 1L]
+        layers[[1L]]$encoding$color$scale <- jaspGraphsNg::vl_scale(
+          domain = as.list(dom),
+          range  = as.list(rng)
+        )
+      }
+      layers
+    }
+    if (!is.null(spec$vconcat) && length(spec$vconcat) >= 2L && !is.null(spec$vconcat[[2L]]$layer)) {
+      spec$vconcat[[2L]]$layer <- patch_color(spec$vconcat[[2L]]$layer)
+    } else if (!is.null(spec$layer)) {
+      spec$layer <- patch_color(spec$layer)
+    }
+  }
+  spec
 }
 
 # ── Bayesian Forest Plot (Observed / Estimated / Both + 1..3 Model Diamonds) ──
@@ -498,8 +571,9 @@
                                           x_label = "Overall effect size \u03bc",
                                           width = 520L) {
   uniq_labels <- make.unique(as.character(step_labels))
-  eff_h <- max(220L, min(860L, 28L * length(uniq_labels) + 60L))
-  jaspGraphsNg::jg_forest_plot(
+  has_wrap <- any(grepl("\n", uniq_labels, fixed = TRUE))
+  eff_h <- max(220L, min(860L, 30L * length(uniq_labels) + (if (has_wrap) 24L else 0L) + 60L))
+  spec <- jaspGraphsNg::jg_forest_plot(
     labels         = uniq_labels,
     estimates      = as.numeric(mean_vals),
     ci_lower       = as.numeric(ci_lo),
@@ -512,6 +586,48 @@
     height         = eff_h,
     annotate       = TRUE
   )
+  .cochrane_patch_forest_y_axis(spec, label_limit = 0L, split_newlines = has_wrap)
+}
+
+.cochrane_plot_bma_seq_bf <- function(n_vec, bf_v, lbf_v,
+                                      bf_type = "BF10",
+                                      width = 480L, height = 320L) {
+  w_int <- as.integer(width)
+  h_int <- as.integer(height)
+  spec <- jaspGraphsNg::jg_bf_sequential(
+    n = n_vec, bf10 = bf_v, log_bf10 = lbf_v, hypothesis = "two-sided",
+    bf_type = bf_type, show_evidence_bands = TRUE, show_pizza = TRUE,
+    width = w_int, height = h_int
+  )
+  x_info <- .cochrane_integer_x_axis(n_vec, pad_small = 0.25)
+
+  patch_main <- function(main_panel) {
+    if (is.null(main_panel$layer)) return(main_panel)
+    panel_w <- as.integer(main_panel$width %||% w_int)
+    for (i in seq_along(main_panel$layer)) {
+      ly <- main_panel$layer[[i]]
+      if (identical(ly$mark$type, "text") && identical(ly$encoding$text$field, "evidence")) {
+        # Place Jeffreys evidence band labels cleanly outside the right plot frame
+        # so sequential BF trajectories never collide with text annotations.
+        ly$encoding$x  <- list(value = panel_w + 8L)
+        ly$mark$align  <- "left"
+        ly$mark$dx     <- 0
+        ly$mark$clip   <- FALSE
+      } else if (!is.null(ly$encoding$x) && identical(ly$encoding$x$field, "n")) {
+        ly$encoding$x$scale <- x_info$scale
+        ly$encoding$x$axis  <- x_info$axis
+      }
+      main_panel$layer[[i]] <- ly
+    }
+    main_panel
+  }
+
+  if (!is.null(spec$vconcat) && length(spec$vconcat) >= 2L) {
+    spec$vconcat[[2L]] <- patch_main(spec$vconcat[[2L]])
+  } else {
+    spec <- patch_main(spec)
+  }
+  spec
 }
 
 .cochrane_plot_bma_seq_pmp <- function(n_studies_vec, prob_matrix, model_labels,
@@ -526,7 +642,8 @@
     )
   }))
 
-  jaspGraphsNg::jg_curve_with_bands(
+  x_info <- .cochrane_integer_x_axis(n_studies_vec, pad_small = 0.25)
+  spec <- jaspGraphsNg::jg_curve_with_bands(
     df          = df,
     x           = "studies",
     y           = "prob",
@@ -537,9 +654,19 @@
     y_label     = "Posterior model probability",
     group_label = "Model",
     group_order = model_labels,
+    x_scale     = x_info$scale,
     y_scale     = jaspGraphsNg::vl_scale(domain = c(0.0, 1.0)),
     width       = as.integer(width),
     height      = as.integer(height),
     show_legend = TRUE
   )
+  if (!is.null(spec$layer)) {
+    for (i in seq_along(spec$layer)) {
+      if (!is.null(spec$layer[[i]]$encoding$x)) {
+        spec$layer[[i]]$encoding$x$scale <- x_info$scale
+        spec$layer[[i]]$encoding$x$axis  <- x_info$axis
+      }
+    }
+  }
+  spec
 }
